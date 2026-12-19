@@ -48,39 +48,43 @@ spec:
 #          persistentVolumeClaim:
 #            claimName: copy-0
 ---
-apiVersion: batch/v1
-kind: Job
-metadata:
-  name: copy-0-restore
-spec:
-  template:
-    metadata:
-      name: copy-0-restore
-    spec:
-      containers:
-        - name: copy-0-restore
-          image: ubuntu
-          command:
-            - bash
-            - -c
-          args:
-            - |
-              apt update
-              apt install rsync -y
-              rsync -avc --delete /temp/ /src
-          volumeMounts:
-            - mountPath: /src
-              name: src
-            - mountPath: /temp
-              name: copy-0
-          resources:
-            limits:
-              memory: 1Gi
-      restartPolicy: OnFailure
-      volumes:
-        - name: src
-          persistentVolumeClaim:
-            claimName: db-data
-        - name: copy-0
-          persistentVolumeClaim:
-            claimName: copy-0
+# 2026-12-19: この Job は `rsync -avc --delete /temp/ /src` で copy-0(バックアップ)を
+# db-data(本番 DB)へ上書きする一度きりのリストア用。live には無く、git に残しておくと
+# 次回の sync で再作成されて本番 DB がバックアップで上書きされうるため無効化する。
+# 同じく一度きりの copy-0-back も既にコメントアウト済み(下参照)。
+#apiVersion: batch/v1
+#kind: Job
+#metadata:
+#  name: copy-0-restore
+#spec:
+#  template:
+#    metadata:
+#      name: copy-0-restore
+#    spec:
+#      containers:
+#        - name: copy-0-restore
+#          image: ubuntu
+#          command:
+#            - bash
+#            - -c
+#          args:
+#            - |
+#              apt update
+#              apt install rsync -y
+#              rsync -avc --delete /temp/ /src
+#          volumeMounts:
+#            - mountPath: /src
+#              name: src
+#            - mountPath: /temp
+#              name: copy-0
+#          resources:
+#            limits:
+#              memory: 1Gi
+#      restartPolicy: OnFailure
+#      volumes:
+#        - name: src
+#          persistentVolumeClaim:
+#            claimName: db-data
+#        - name: copy-0
+#          persistentVolumeClaim:
+#            claimName: copy-0

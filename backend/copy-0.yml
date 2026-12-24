@@ -1,16 +1,4 @@
----
-kind: PersistentVolumeClaim
-apiVersion: v1
-metadata:
-  name: copy-0
-spec:
-  storageClassName: "rook-ceph-rbd"
-  accessModes:
-    - ReadWriteOnce
-  resources:
-    requests:
-      storage: 32Gi
----
+
 #apiVersion: batch/v1
 #kind: Job
 #metadata:
